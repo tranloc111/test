@@ -348,7 +348,7 @@ partial class FormChinh
         pnlPhai2.Controls.Add(lblHuongDan2);
         pnlPhai2.Location = new Point(418, 14);
         pnlPhai2.Name = "pnlPhai2";
-        pnlPhai2.Size = new Size(1080, 696);
+        pnlPhai2.Size = new Size(840, 696);
         pnlPhai2.TabIndex = 1;
         // 
         // txtHuongDan2
@@ -363,7 +363,7 @@ partial class FormChinh
         txtHuongDan2.Name = "txtHuongDan2";
         txtHuongDan2.ReadOnly = true;
         txtHuongDan2.ScrollBars = ScrollBars.Vertical;
-        txtHuongDan2.Size = new Size(1078, 660);
+        txtHuongDan2.Size = new Size(802, 624);
         txtHuongDan2.TabIndex = 1;
         txtHuongDan2.TabStop = false;
         txtHuongDan2.Text = resources.GetString("txtHuongDan2.Text");

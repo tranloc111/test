@@ -226,10 +226,10 @@ partial class ControllerPanel
         pnlManHinh.BorderStyle = BorderStyle.FixedSingle;
         pnlManHinh.Location = new Point(14, 80);
         pnlManHinh.Name = "pnlManHinh";
-        pnlManHinh.Size = new Size(830, 354);
+        pnlManHinh.Size = new Size(544, 586);
         pnlManHinh.TabIndex = 8;
         pnlCauHinhRdp.Dock = DockStyle.Top;
-        pnlCauHinhRdp.Height = 144;
+        pnlCauHinhRdp.Height = 132;
         pnlCauHinhRdp.Padding = new Padding(6);
         pnlCauHinhRdp.ColumnCount = 4;
         pnlCauHinhRdp.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92F));
@@ -333,7 +333,7 @@ partial class ControllerPanel
         pnlManHinh.Controls.Add(pnlCauHinhRdp);
 
         // pnlLenh
-        pnlLenh.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        pnlLenh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         pnlLenh.BackColor = Color.White;
         pnlLenh.BorderStyle = BorderStyle.FixedSingle;
         pnlLenh.Controls.Add(btnPing);
@@ -346,9 +346,9 @@ partial class ControllerPanel
         pnlLenh.Controls.Add(btnTatMay);
         pnlLenh.Controls.Add(btnKhoiDongLai);
         pnlLenh.Controls.Add(lblLenh);
-        pnlLenh.Location = new Point(14, 444);
+        pnlLenh.Location = new Point(566, 80);
         pnlLenh.Name = "pnlLenh";
-        pnlLenh.Size = new Size(254, 222);
+        pnlLenh.Size = new Size(280, 222);
         pnlLenh.TabIndex = 9;
 
         lblLenh.AutoSize = true;
@@ -367,7 +367,7 @@ partial class ControllerPanel
         btnKhoiDongLai.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnKhoiDongLai.Location = new Point(10, 34);
         btnKhoiDongLai.Name = "btnKhoiDongLai";
-        btnKhoiDongLai.Size = new Size(112, 30);
+        btnKhoiDongLai.Size = new Size(125, 30);
         btnKhoiDongLai.TabIndex = 1;
         btnKhoiDongLai.Text = "Khởi động lại";
         btnKhoiDongLai.UseVisualStyleBackColor = false;
@@ -378,9 +378,9 @@ partial class ControllerPanel
         btnTatMay.FlatAppearance.BorderColor = Color.FromArgb(215, 226, 233);
         btnTatMay.FlatStyle = FlatStyle.Flat;
         btnTatMay.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        btnTatMay.Location = new Point(130, 34);
+        btnTatMay.Location = new Point(143, 34);
         btnTatMay.Name = "btnTatMay";
-        btnTatMay.Size = new Size(112, 30);
+        btnTatMay.Size = new Size(125, 30);
         btnTatMay.TabIndex = 2;
         btnTatMay.Text = "Tắt máy";
         btnTatMay.UseVisualStyleBackColor = false;
@@ -393,7 +393,7 @@ partial class ControllerPanel
         btnHuyHenGio.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnHuyHenGio.Location = new Point(10, 70);
         btnHuyHenGio.Name = "btnHuyHenGio";
-        btnHuyHenGio.Size = new Size(112, 30);
+        btnHuyHenGio.Size = new Size(125, 30);
         btnHuyHenGio.TabIndex = 3;
         btnHuyHenGio.Text = "Hủy hẹn giờ";
         btnHuyHenGio.UseVisualStyleBackColor = false;
@@ -404,9 +404,9 @@ partial class ControllerPanel
         btnKhoaManHinh.FlatAppearance.BorderColor = Color.FromArgb(215, 226, 233);
         btnKhoaManHinh.FlatStyle = FlatStyle.Flat;
         btnKhoaManHinh.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        btnKhoaManHinh.Location = new Point(130, 70);
+        btnKhoaManHinh.Location = new Point(143, 70);
         btnKhoaManHinh.Name = "btnKhoaManHinh";
-        btnKhoaManHinh.Size = new Size(112, 30);
+        btnKhoaManHinh.Size = new Size(125, 30);
         btnKhoaManHinh.TabIndex = 4;
         btnKhoaManHinh.Text = "Khóa màn hình";
         btnKhoaManHinh.UseVisualStyleBackColor = false;
@@ -419,7 +419,7 @@ partial class ControllerPanel
         btnTatTieng.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnTatTieng.Location = new Point(10, 106);
         btnTatTieng.Name = "btnTatTieng";
-        btnTatTieng.Size = new Size(112, 30);
+        btnTatTieng.Size = new Size(125, 30);
         btnTatTieng.TabIndex = 5;
         btnTatTieng.Text = "Tắt tiếng";
         btnTatTieng.UseVisualStyleBackColor = false;
@@ -430,9 +430,9 @@ partial class ControllerPanel
         btnBatTieng.FlatAppearance.BorderColor = Color.FromArgb(215, 226, 233);
         btnBatTieng.FlatStyle = FlatStyle.Flat;
         btnBatTieng.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        btnBatTieng.Location = new Point(130, 106);
+        btnBatTieng.Location = new Point(143, 106);
         btnBatTieng.Name = "btnBatTieng";
-        btnBatTieng.Size = new Size(112, 30);
+        btnBatTieng.Size = new Size(125, 30);
         btnBatTieng.TabIndex = 6;
         btnBatTieng.Text = "Bật tiếng";
         btnBatTieng.UseVisualStyleBackColor = false;
@@ -445,7 +445,7 @@ partial class ControllerPanel
         btnGiamAmLuong.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnGiamAmLuong.Location = new Point(10, 142);
         btnGiamAmLuong.Name = "btnGiamAmLuong";
-        btnGiamAmLuong.Size = new Size(112, 30);
+        btnGiamAmLuong.Size = new Size(125, 30);
         btnGiamAmLuong.TabIndex = 7;
         btnGiamAmLuong.Text = "Giảm âm lượng";
         btnGiamAmLuong.UseVisualStyleBackColor = false;
@@ -456,9 +456,9 @@ partial class ControllerPanel
         btnTangAmLuong.FlatAppearance.BorderColor = Color.FromArgb(215, 226, 233);
         btnTangAmLuong.FlatStyle = FlatStyle.Flat;
         btnTangAmLuong.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        btnTangAmLuong.Location = new Point(130, 142);
+        btnTangAmLuong.Location = new Point(143, 142);
         btnTangAmLuong.Name = "btnTangAmLuong";
-        btnTangAmLuong.Size = new Size(112, 30);
+        btnTangAmLuong.Size = new Size(125, 30);
         btnTangAmLuong.TabIndex = 8;
         btnTangAmLuong.Text = "Tăng âm lượng";
         btnTangAmLuong.UseVisualStyleBackColor = false;
@@ -471,13 +471,13 @@ partial class ControllerPanel
         btnPing.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnPing.Location = new Point(10, 178);
         btnPing.Name = "btnPing";
-        btnPing.Size = new Size(232, 30);
+        btnPing.Size = new Size(258, 30);
         btnPing.TabIndex = 9;
         btnPing.Text = "Ping";
         btnPing.UseVisualStyleBackColor = false;
 
         // pnlKeylog
-        pnlKeylog.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        pnlKeylog.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         pnlKeylog.BackColor = Color.White;
         pnlKeylog.BorderStyle = BorderStyle.FixedSingle;
         pnlKeylog.Controls.Add(txtKeylog);
@@ -486,9 +486,9 @@ partial class ControllerPanel
         pnlKeylog.Controls.Add(btnDungKeylog);
         pnlKeylog.Controls.Add(btnBatKeylog);
         pnlKeylog.Controls.Add(lblKeylog);
-        pnlKeylog.Location = new Point(278, 444);
+        pnlKeylog.Location = new Point(566, 310);
         pnlKeylog.Name = "pnlKeylog";
-        pnlKeylog.Size = new Size(276, 222);
+        pnlKeylog.Size = new Size(280, 176);
         pnlKeylog.TabIndex = 10;
 
         lblKeylog.AutoSize = true;
@@ -557,18 +557,18 @@ partial class ControllerPanel
         txtKeylog.Name = "txtKeylog";
         txtKeylog.ReadOnly = true;
         txtKeylog.ScrollBars = ScrollBars.Vertical;
-        txtKeylog.Size = new Size(254, 122);
+        txtKeylog.Size = new Size(258, 76);
         txtKeylog.TabIndex = 5;
 
         // pnlNhatKy
-        pnlNhatKy.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        pnlNhatKy.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
         pnlNhatKy.BackColor = Color.White;
         pnlNhatKy.BorderStyle = BorderStyle.FixedSingle;
         pnlNhatKy.Controls.Add(rtbNhatKy);
         pnlNhatKy.Controls.Add(lblNhatKy);
-        pnlNhatKy.Location = new Point(564, 444);
+        pnlNhatKy.Location = new Point(566, 494);
         pnlNhatKy.Name = "pnlNhatKy";
-        pnlNhatKy.Size = new Size(280, 222);
+        pnlNhatKy.Size = new Size(280, 172);
         pnlNhatKy.TabIndex = 11;
 
         lblNhatKy.AutoSize = true;
@@ -587,7 +587,7 @@ partial class ControllerPanel
         rtbNhatKy.Location = new Point(10, 34);
         rtbNhatKy.Name = "rtbNhatKy";
         rtbNhatKy.ReadOnly = true;
-        rtbNhatKy.Size = new Size(258, 176);
+        rtbNhatKy.Size = new Size(258, 126);
         rtbNhatKy.TabIndex = 1;
         rtbNhatKy.Text = "";
 
