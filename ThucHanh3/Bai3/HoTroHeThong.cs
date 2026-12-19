@@ -74,12 +74,7 @@ internal static class HoTroHeThong
     {
         try
         {
-            return DungAmThanh(ep =>
-            {
-                Guid ctx = Guid.Empty;
-                ep.SetMute(mute, ref ctx);
-                return (true, mute ? "Đã tắt tiếng (Mute)." : "Đã bật tiếng (Unmute).");
-            });
+            return DungAmThanh(DatTrangThaiMute, mute);
         }
         catch (Exception loi)
         {
@@ -91,16 +86,7 @@ internal static class HoTroHeThong
     {
         try
         {
-            return DungAmThanh(ep =>
-            {
-                ep.GetMasterVolumeLevelScalar(out float hienTai);
-                float moi = Math.Clamp(hienTai + delta, 0f, 1f);
-                Guid ctx = Guid.Empty;
-                ep.SetMasterVolumeLevelScalar(moi, ref ctx);
-                int phanTram = (int)Math.Round(moi * 100);
-                string huong = delta < 0 ? "giảm âm lượng xuống" : "tăng âm lượng lên";
-                return (true, $"Đã {huong} {phanTram}%.");
-            });
+            return DungAmThanh(ThayDoiAmLuongTrenEndpoint, delta);
         }
         catch (Exception loi)
         {
@@ -108,7 +94,36 @@ internal static class HoTroHeThong
         }
     }
 
-    private static (bool Ok, string ThongBao) DungAmThanh(Func<IAudioEndpointVolume, (bool, string)> thaoTac)
+    private static (bool Ok, string ThongBao) DatTrangThaiMute(
+        IAudioEndpointVolume endpoint,
+        bool mute)
+    {
+        Guid ctx = Guid.Empty;
+        endpoint.SetMute(mute, ref ctx);
+        string thongBao = mute
+            ? "Đã tắt tiếng (Mute)."
+            : "Đã bật tiếng (Unmute).";
+        return (true, thongBao);
+    }
+
+    private static (bool Ok, string ThongBao) ThayDoiAmLuongTrenEndpoint(
+        IAudioEndpointVolume endpoint,
+        float delta)
+    {
+        endpoint.GetMasterVolumeLevelScalar(out float hienTai);
+        float moi = Math.Clamp(hienTai + delta, 0f, 1f);
+        Guid ctx = Guid.Empty;
+        endpoint.SetMasterVolumeLevelScalar(moi, ref ctx);
+        int phanTram = (int)Math.Round(moi * 100);
+        string huong = delta < 0
+            ? "giảm âm lượng xuống"
+            : "tăng âm lượng lên";
+        return (true, $"Đã {huong} {phanTram}%.");
+    }
+
+    private static (bool Ok, string ThongBao) DungAmThanh<TState>(
+        Func<IAudioEndpointVolume, TState, (bool Ok, string ThongBao)> thaoTac,
+        TState trangThai)
     {
         IMMDeviceEnumerator? enumerator = null;
         IMMDevice? device = null;
@@ -119,7 +134,7 @@ internal static class HoTroHeThong
             enumerator.GetDefaultAudioEndpoint(0, 1, out device);
             Guid iid = typeof(IAudioEndpointVolume).GUID;
             device.Activate(ref iid, 23, IntPtr.Zero, out endpointObj);
-            return thaoTac((IAudioEndpointVolume)endpointObj);
+            return thaoTac((IAudioEndpointVolume)endpointObj, trangThai);
         }
         finally
         {

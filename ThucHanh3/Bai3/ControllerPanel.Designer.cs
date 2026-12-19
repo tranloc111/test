@@ -182,7 +182,7 @@ partial class ControllerPanel
         numCong.Name = "numCong";
         numCong.Size = new Size(74, 25);
         numCong.TabIndex = 4;
-        numCong.Value = new decimal([9003, 0, 0, 0]);
+        numCong.Value = new decimal([9001, 0, 0, 0]);
 
         btnKetNoi.BackColor = Color.FromArgb(0, 118, 105);
         btnKetNoi.Cursor = Cursors.Hand;

@@ -29,7 +29,9 @@ internal static class GiaoDien
             var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             if (icon != null) f.Icon = icon;
         }
-        catch (Exception) { }
+        catch (Exception)
+        {
+        }
     }
 
     public static void GhiNhatKy(this RichTextBox rtb, string noiDung, Color? mau = null)
@@ -73,15 +75,17 @@ internal static class GiaoDien
         var ketQua = new List<(string Ip, string TenCard)>();
         try
         {
-            var danhSach = NetworkInterface.GetAllNetworkInterfaces()
-                .Where(x => x.OperationalStatus == OperationalStatus.Up &&
-                            x.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-                .OrderBy(x => LaCardAo(x) ? 1 : 0)
-                .ThenByDescending(x => x.GetIPProperties().GatewayAddresses.Count > 0)
-                .ThenBy(x => x.NetworkInterfaceType is NetworkInterfaceType.Ethernet or NetworkInterfaceType.Wireless80211 ? 0 : 1);
+            var danhSach = NetworkInterface.GetAllNetworkInterfaces();
+            Array.Sort(danhSach, SoSanhCardMang);
 
             foreach (var card in danhSach)
             {
+                if (card.OperationalStatus != OperationalStatus.Up ||
+                    card.NetworkInterfaceType == NetworkInterfaceType.Loopback)
+                {
+                    continue;
+                }
+
                 foreach (var ip in card.GetIPProperties().UnicastAddresses)
                 {
                     if (ip.Address.AddressFamily == AddressFamily.InterNetwork)
@@ -96,6 +100,35 @@ internal static class GiaoDien
     private static bool LaCardAo(NetworkInterface card)
     {
         string moTa = $"{card.Name} {card.Description}".ToLowerInvariant();
-        return TuKhoaAo.Any(k => moTa.Contains(k));
+        foreach (string tuKhoa in TuKhoaAo)
+        {
+            if (moTa.Contains(tuKhoa)) return true;
+        }
+        return false;
+    }
+
+    private static int SoSanhCardMang(NetworkInterface trai, NetworkInterface phai)
+    {
+        int soSanhCardAo = LaCardAo(trai).CompareTo(LaCardAo(phai));
+        if (soSanhCardAo != 0) return soSanhCardAo;
+
+        bool traiCoGateway = trai.GetIPProperties().GatewayAddresses.Count > 0;
+        bool phaiCoGateway = phai.GetIPProperties().GatewayAddresses.Count > 0;
+        int soSanhGateway = phaiCoGateway.CompareTo(traiCoGateway);
+        if (soSanhGateway != 0) return soSanhGateway;
+
+        int uuTienTrai = LaCardCoDayHoacWifi(trai) ? 0 : 1;
+        int uuTienPhai = LaCardCoDayHoacWifi(phai) ? 0 : 1;
+        int soSanhLoai = uuTienTrai.CompareTo(uuTienPhai);
+        if (soSanhLoai != 0) return soSanhLoai;
+
+        return string.Compare(trai.Name, phai.Name, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool LaCardCoDayHoacWifi(NetworkInterface card)
+    {
+        return card.NetworkInterfaceType is
+            NetworkInterfaceType.Ethernet or
+            NetworkInterfaceType.Wireless80211;
     }
 }

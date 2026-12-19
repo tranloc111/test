@@ -9,21 +9,38 @@ internal sealed partial class AgentPanel : UserControl
 
     private MayChuTcp? server;
     private KenhTcp? controller;
+    private KenhTcp? kenhKeylog;
 
     public AgentPanel()
     {
         InitializeComponent();
 
-        Load += (_, _) =>
-        {
-            if (DesignMode) return;
-            lblIpLan.Text = $"IP LAN máy này: {DiaChiLan()}";
-            rtbNhatKy.GhiNhatKy("Bấm \"Khởi động agent\" để nhận lệnh hệ thống và keylog. Desktop kết nối riêng bằng Windows Remote Desktop (RDP).");
-        };
+        Load += AgentPanel_Load;
+        btnBatAgent.Click += BtnBatAgent_Click;
+        btnDungAgent.Click += BtnDungAgent_Click;
+        btnCaiDatRdp.Click += BtnCaiDatRdp_Click;
+    }
 
-        btnBatAgent.Click += (_, _) => KhoiDong();
-        btnDungAgent.Click += (_, _) => Dung();
-        btnCaiDatRdp.Click += (_, _) => MoCaiDatRdp();
+    private void AgentPanel_Load(object? sender, EventArgs e)
+    {
+        if (DesignMode) return;
+        lblIpLan.Text = $"IP LAN máy này: {DiaChiLan()}";
+        rtbNhatKy.GhiNhatKy("Bấm \"Khởi động agent\" để nhận lệnh hệ thống và keylog. Desktop kết nối riêng bằng Windows Remote Desktop (RDP).");
+    }
+
+    private void BtnBatAgent_Click(object? sender, EventArgs e)
+    {
+        KhoiDong();
+    }
+
+    private void BtnDungAgent_Click(object? sender, EventArgs e)
+    {
+        Dung();
+    }
+
+    private void BtnCaiDatRdp_Click(object? sender, EventArgs e)
+    {
+        MoCaiDatRdp();
     }
 
     public void KhoiDong()
@@ -33,16 +50,19 @@ internal sealed partial class AgentPanel : UserControl
         {
             int soCong = (int)numCong.Value;
             bool lan = chkLan.Checked;
-            server = new MayChuTcp(soCong, lan, "TH3-RDP-1", PhucVuAsync,
-                loi => rtbNhatKy.GhiNhatKy(loi, Do), GioiHanBai3);
+            server = new MayChuTcp(
+                soCong,
+                lan,
+                "TH3-RDP-1",
+                PhucVuAsync,
+                GhiLoiAgent,
+                GioiHanBai3);
             CapNhatTrangThai(true, 0);
 
             if (lan)
             {
                 var dsIp = CacDiaChiLan();
-                string chuoiIp = dsIp.Count > 0
-                    ? string.Join(", ", dsIp.Select(x => $"{x.Ip} ({x.TenCard})"))
-                    : "127.0.0.1";
+                string chuoiIp = TaoChuoiDiaChiLan(dsIp);
                 lblIpLan.Text = $"IP LAN máy này: {DiaChiLan()}";
                 rtbNhatKy.GhiNhatKy($"Agent đã chạy trên cổng {soCong}. IP LAN: {chuoiIp}", Xanh);
             }
@@ -58,9 +78,27 @@ internal sealed partial class AgentPanel : UserControl
         }
     }
 
+    private void GhiLoiAgent(string loi)
+    {
+        rtbNhatKy.GhiNhatKy(loi, Do);
+    }
+
+    private static string TaoChuoiDiaChiLan(
+        List<(string Ip, string TenCard)> dsIp)
+    {
+        if (dsIp.Count == 0) return "127.0.0.1";
+
+        var cacDiaChi = new List<string>();
+        foreach (var diaChi in dsIp)
+        {
+            cacDiaChi.Add($"{diaChi.Ip} ({diaChi.TenCard})");
+        }
+        return string.Join(", ", cacDiaChi);
+    }
+
     public void Dung()
     {
-        boGhiPhim.Tat();
+        TatKeylog();
         controller?.Dispose();
         controller = null;
         if (server != null)
@@ -121,20 +159,26 @@ internal sealed partial class AgentPanel : UserControl
         switch (tin.Loai)
         {
             case "LENH":
-                var (ok, thongBao) = await Task.Run(() => HoTroHeThong.ThucHienLenh(tin.Lenh));
+                var (ok, thongBao) = await Task.Factory.StartNew<(bool Ok, string ThongBao)>(
+                    ThucHienLenhTrenThreadPool,
+                    tin.Lenh,
+                    CancellationToken.None,
+                    TaskCreationOptions.DenyChildAttach,
+                    TaskScheduler.Default);
                 if (kenh != controller || kenh.DaDong || IsDisposed || Disposing) return;
                 rtbNhatKy.GhiNhatKy($"Lệnh {tin.Lenh}: {thongBao}", ok ? Muc : Do);
                 await kenh.GuiAsync(new TinDieuKhien("KET_QUA", tin.Lenh, thongBao, ok));
                 break;
 
             case "KEYLOG_BAT":
-                boGhiPhim.Bat(text => _ = GuiKeylogAsync(kenh, text));
+                kenhKeylog = kenh;
+                boGhiPhim.Bat(KhiCoPhim);
                 rtbNhatKy.GhiNhatKy("Controller đã bật keylog.", Xanh);
                 await kenh.GuiAsync(new TinDieuKhien("KET_QUA", "keylog", "Đã bật keylog trên agent."));
                 break;
 
             case "KEYLOG_TAT":
-                boGhiPhim.Tat();
+                TatKeylog();
                 rtbNhatKy.GhiNhatKy("Controller đã tắt keylog.", Phu);
                 await kenh.GuiAsync(new TinDieuKhien("KET_QUA", "keylog", "Đã tắt keylog trên agent."));
                 break;
@@ -144,6 +188,25 @@ internal sealed partial class AgentPanel : UserControl
                     NoiDung: "Bản tin không hỗ trợ. Desktop và chuột/bàn phím sử dụng kết nối RDP riêng."));
                 break;
         }
+    }
+
+    private static (bool Ok, string ThongBao) ThucHienLenhTrenThreadPool(object? trangThai)
+    {
+        string lenh = (string)trangThai!;
+        return HoTroHeThong.ThucHienLenh(lenh);
+    }
+
+    private void KhiCoPhim(string text)
+    {
+        KenhTcp? kenh = kenhKeylog;
+        if (kenh == null) return;
+        _ = GuiKeylogAsync(kenh, text);
+    }
+
+    private void TatKeylog()
+    {
+        boGhiPhim.Tat();
+        kenhKeylog = null;
     }
 
     private async Task GuiKeylogAsync(KenhTcp kenh, string text)

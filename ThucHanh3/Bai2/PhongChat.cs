@@ -67,10 +67,17 @@ internal sealed class PhongChat : IDisposable
     private async Task PhatDanhSachAsync()
     {
         if (daDung) return;
-        string[] ten = online.Keys.OrderBy(x => x).ToArray();
+        string[] ten = online.Keys.ToArray();
+        Array.Sort(ten);
         capNhat(ten);
         var ds = new TinChat("DANH_SACH", DanhSach: ten);
-        await Task.WhenAll(online.Values.ToArray().Select(kenh => GuiNeuConAsync(kenh, ds)));
+        KenhTcp[] cacKenh = online.Values.ToArray();
+        var cacViec = new Task[cacKenh.Length];
+        for (int i = 0; i < cacKenh.Length; i++)
+        {
+            cacViec[i] = GuiNeuConAsync(cacKenh[i], ds);
+        }
+        await Task.WhenAll(cacViec);
     }
 
     // Khi một kết nối hỏng, chỉ đóng kết nối đó. Vòng nhận của nó sẽ cập nhật danh sách.
@@ -91,7 +98,12 @@ internal sealed class PhongChat : IDisposable
         var danhSach = online.Values.ToArray();
         if (danhSach.Length == 0) return 0;
         var tin = new TinChat("CHAT", "Tất cả", noiDung, "Server");
-        await Task.WhenAll(danhSach.Select(kenh => GuiNeuConAsync(kenh, tin)));
+        var cacViec = new Task[danhSach.Length];
+        for (int i = 0; i < danhSach.Length; i++)
+        {
+            cacViec[i] = GuiNeuConAsync(danhSach[i], tin);
+        }
+        await Task.WhenAll(cacViec);
         return danhSach.Length;
     }
 
@@ -114,7 +126,10 @@ internal sealed class PhongChat : IDisposable
         public readonly string Gui = gui, Nhan = nhan;
         public long ConLai = kichThuoc;
         public bool DaDongY, DaGuiHet;
-        public bool CoMat(string ten) => Gui == ten || Nhan == ten;
+        public bool CoMat(string ten)
+        {
+            return Gui == ten || Nhan == ten;
+        }
     }
 
     private async Task ChuyenTepAsync(TinChat tin, KenhTcp nguon)
@@ -122,8 +137,17 @@ internal sealed class PhongChat : IDisposable
         // Chỉ cho truyền sau khi người nhận đồng ý. Mỗi lượt gắn với đúng một cặp Client.
         if (tin.Loai == "MOI")
         {
-            if (!tin.TepHopLe() || tin.Tu == tin.Den || !online.Keys.Contains(tin.Den, StringComparer.Ordinal) ||
-                dangTruyen.ContainsKey(tin.Ma) || dangTruyen.Values.Any(l => l.CoMat(tin.Tu) || l.CoMat(tin.Den)))
+            bool coLuotTruyenLienQuan = false;
+            foreach (var luotDangChay in dangTruyen.Values)
+            {
+                if (!luotDangChay.CoMat(tin.Tu) && !luotDangChay.CoMat(tin.Den)) continue;
+                coLuotTruyenLienQuan = true;
+                break;
+            }
+
+            bool nguoiNhanDangOnline = online.Keys.Contains(tin.Den, StringComparer.Ordinal);
+            if (!tin.TepHopLe() || tin.Tu == tin.Den || !nguoiNhanDangOnline ||
+                dangTruyen.ContainsKey(tin.Ma) || coLuotTruyenLienQuan)
             {
                 await nguon.GuiAsync(new TinChat("HUY", Ma: tin.Ma, NoiDung: "Người nhận đang bận, đã rời hoặc tên tệp không hợp lệ."));
                 return;

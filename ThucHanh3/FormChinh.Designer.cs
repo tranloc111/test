@@ -470,7 +470,7 @@ partial class FormChinh
         numCong2.Name = "numCong2";
         numCong2.Size = new Size(232, 26);
         numCong2.TabIndex = 3;
-        numCong2.Value = new decimal(new int[] { 9002, 0, 0, 0 });
+        numCong2.Value = new decimal(new int[] { 9001, 0, 0, 0 });
         // 
         // lblCong2
         // 
@@ -510,7 +510,7 @@ partial class FormChinh
         lblThongTinMang2.Name = "lblThongTinMang2";
         lblThongTinMang2.Size = new Size(356, 22);
         lblThongTinMang2.TabIndex = 2;
-        lblThongTinMang2.Text = "Cổng mặc định: 9002 • Cùng máy: 127.0.0.1";
+        lblThongTinMang2.Text = "Cổng mặc định: 9001 • Cùng máy: 127.0.0.1";
         // 
         // lblMoTa2
         // 

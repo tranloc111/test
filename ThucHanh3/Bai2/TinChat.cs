@@ -7,13 +7,30 @@ internal record TinChat(string Loai, string Den = "", string NoiDung = "", strin
 {
     public const int CoKhoi = 32 * 1024;
 
-    public static bool TenHopLe(string ten) => !string.IsNullOrWhiteSpace(ten) && ten.Length <= 24 &&
-        !ten.Equals("Server", StringComparison.OrdinalIgnoreCase) &&
-        !ten.Equals("Tất cả", StringComparison.OrdinalIgnoreCase) &&
-        !ten.Equals("Tất cả Client", StringComparison.OrdinalIgnoreCase) &&
-        ten.All(c => char.IsLetterOrDigit(c) || c is ' ' or '_' or '-');
+    public static bool TenHopLe(string ten)
+    {
+        if (string.IsNullOrWhiteSpace(ten)) return false;
+        if (ten.Length > 24) return false;
+        if (ten.Equals("Server", StringComparison.OrdinalIgnoreCase)) return false;
+        if (ten.Equals("Tất cả", StringComparison.OrdinalIgnoreCase)) return false;
+        if (ten.Equals("Tất cả Client", StringComparison.OrdinalIgnoreCase)) return false;
 
-    public bool TepHopLe() => Ma != Guid.Empty && KichThuoc >= 0 &&
-        !string.IsNullOrWhiteSpace(TenTep) && TenTep.Length <= 255 && TenTep != "." && TenTep != ".." &&
-        TenTep.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+        foreach (char kyTu in ten)
+        {
+            bool laChuHoacSo = char.IsLetterOrDigit(kyTu);
+            bool laKyTuChoPhep = kyTu is ' ' or '_' or '-';
+            if (!laChuHoacSo && !laKyTuChoPhep) return false;
+        }
+        return true;
+    }
+
+    public bool TepHopLe()
+    {
+        if (Ma == Guid.Empty) return false;
+        if (KichThuoc < 0) return false;
+        if (string.IsNullOrWhiteSpace(TenTep)) return false;
+        if (TenTep.Length > 255) return false;
+        if (TenTep == "." || TenTep == "..") return false;
+        return TenTep.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+    }
 }

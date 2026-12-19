@@ -10,30 +10,98 @@ internal sealed partial class FormClient1 : Form
         InitializeComponent();
         cboPhep.SelectedIndex = 0;
 
-        Load += (_, _) =>
-        {
-            if (DesignMode) return;
-            GanBieuTuong(this);
-            CapNhatKetNoi(false);
-        };
+        Load += FormClient1_Load;
+        btnBatTat.Click += BtnBatTat_Click;
+        btnGuiTin.Click += BtnGuiTin_Click;
+        btnTinh.Click += BtnTinh_Click;
+        btnKiemTra.Click += BtnKiemTra_Click;
+        btnPing.Click += BtnPing_Click;
+        btnSongSong.Click += BtnSongSong_Click;
+        btnXoa.Click += BtnXoa_Click;
 
-        btnBatTat.Click += async (_, _) =>
-        {
-            if (kenh == null) await KetNoiAsync();
-            else Ngat();
-        };
-        btnGuiTin.Click += async (_, _) => await GuiAsync(new YeuCau("TIN", txtTin.Text));
-        btnTinh.Click += async (_, _) => await GuiAsync(new YeuCau("TINH", txtA.Text, cboPhep.Text, txtB.Text));
-        btnKiemTra.Click += async (_, _) => await GuiAsync(new YeuCau("SO", txtSo.Text));
-        btnPing.Click += async (_, _) => await GuiAsync(new YeuCau("PING"));
-        btnSongSong.Click += async (_, _) => await ThuSongSongAsync();
-        btnXoa.Click += (_, _) => rtbKetQua.Clear();
+        txtTin.KeyDown += TxtTin_KeyDown;
+        txtA.KeyDown += TxtA_KeyDown;
+        txtB.KeyDown += TxtB_KeyDown;
+        txtSo.KeyDown += TxtSo_KeyDown;
+        FormClosed += FormClient1_FormClosed;
+    }
 
-        txtTin.KeyDown += (_, e) => KhiEnter(e, btnGuiTin);
-        txtA.KeyDown += (_, e) => KhiEnter(e, btnTinh);
-        txtB.KeyDown += (_, e) => KhiEnter(e, btnTinh);
-        txtSo.KeyDown += (_, e) => KhiEnter(e, btnKiemTra);
-        FormClosed += (_, _) => Ngat();
+    private void FormClient1_Load(object? sender, EventArgs e)
+    {
+        if (DesignMode) return;
+        GanBieuTuong(this);
+        CapNhatKetNoi(false);
+    }
+
+    private async void BtnBatTat_Click(object? sender, EventArgs e)
+    {
+        if (kenh == null)
+        {
+            await KetNoiAsync();
+        }
+        else
+        {
+            Ngat();
+        }
+    }
+
+    private async void BtnGuiTin_Click(object? sender, EventArgs e)
+    {
+        var yeuCau = new YeuCau("TIN", txtTin.Text);
+        await GuiAsync(yeuCau);
+    }
+
+    private async void BtnTinh_Click(object? sender, EventArgs e)
+    {
+        var yeuCau = new YeuCau("TINH", txtA.Text, cboPhep.Text, txtB.Text);
+        await GuiAsync(yeuCau);
+    }
+
+    private async void BtnKiemTra_Click(object? sender, EventArgs e)
+    {
+        var yeuCau = new YeuCau("SO", txtSo.Text);
+        await GuiAsync(yeuCau);
+    }
+
+    private async void BtnPing_Click(object? sender, EventArgs e)
+    {
+        var yeuCau = new YeuCau("PING");
+        await GuiAsync(yeuCau);
+    }
+
+    private async void BtnSongSong_Click(object? sender, EventArgs e)
+    {
+        await ThuSongSongAsync();
+    }
+
+    private void BtnXoa_Click(object? sender, EventArgs e)
+    {
+        rtbKetQua.Clear();
+    }
+
+    private void TxtTin_KeyDown(object? sender, KeyEventArgs e)
+    {
+        KhiEnter(e, btnGuiTin);
+    }
+
+    private void TxtA_KeyDown(object? sender, KeyEventArgs e)
+    {
+        KhiEnter(e, btnTinh);
+    }
+
+    private void TxtB_KeyDown(object? sender, KeyEventArgs e)
+    {
+        KhiEnter(e, btnTinh);
+    }
+
+    private void TxtSo_KeyDown(object? sender, KeyEventArgs e)
+    {
+        KhiEnter(e, btnKiemTra);
+    }
+
+    private void FormClient1_FormClosed(object? sender, FormClosedEventArgs e)
+    {
+        Ngat();
     }
 
     public FormClient1(string ip, int cong) : this()
@@ -131,10 +199,20 @@ internal sealed partial class FormClient1 : Form
         int cong = (int)numCong.Value;
         btnSongSong.Enabled = false;
         rtbKetQua.GhiNhatKy("Đang mở 10 kết nối TCP độc lập…");
-        var viec = Enumerable.Range(1, 10).Select(i => GuiMotLanAsync(ip, cong, i, huy));
+        var viec = new List<Task<bool>>();
+        for (int i = 1; i <= 10; i++)
+        {
+            viec.Add(GuiMotLanAsync(ip, cong, i, huy));
+        }
+
         bool[] xong = await Task.WhenAll(viec);
         if (huy.IsCancellationRequested) return;
-        rtbKetQua.GhiNhatKy($"Hoàn tất {xong.Count(ok => ok)}/10 yêu cầu.", Xanh);
+        int soThanhCong = 0;
+        foreach (bool thanhCong in xong)
+        {
+            if (thanhCong) soThanhCong++;
+        }
+        rtbKetQua.GhiNhatKy($"Hoàn tất {soThanhCong}/10 yêu cầu.", Xanh);
         btnSongSong.Enabled = true;
     }
 

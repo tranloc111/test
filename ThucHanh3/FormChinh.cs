@@ -10,24 +10,57 @@ internal sealed partial class FormChinh : Form
     {
         InitializeComponent();
 
-        Load += (_, _) =>
-        {
-            if (DesignMode) return;
-            GanBieuTuong(this);
-            CapNhatThongTinMang();
-        };
+        Load += FormChinh_Load;
+        btnMoServer1.Click += BtnMoServer1_Click;
+        btnMoClient1.Click += BtnMoClient1_Click;
+        btnMoServer2.Click += BtnMoServer2_Click;
+        btnMoClient2.Click += BtnMoClient2_Click;
 
-        btnMoServer1.Click += (_, _) => MoServer1();
-        btnMoClient1.Click += (_, _) =>
-            MoCuaSo(new Bai1.FormClient1(txtIp1.Text.Trim(), (int)numCong1.Value));
-        btnMoServer2.Click += (_, _) => MoServer2();
-        btnMoClient2.Click += (_, _) =>
-            MoCuaSo(new Bai2.FormClient2(txtIp2.Text.Trim(), (int)numCong2.Value, $"Client{++soClientChat}"));
+        chkLan1.CheckedChanged += KhiCauHinhMangThayDoi;
+        chkLan2.CheckedChanged += KhiCauHinhMangThayDoi;
+        numCong1.ValueChanged += KhiCauHinhMangThayDoi;
+        numCong2.ValueChanged += KhiCauHinhMangThayDoi;
+    }
 
-        chkLan1.CheckedChanged += (_, _) => CapNhatThongTinMang();
-        chkLan2.CheckedChanged += (_, _) => CapNhatThongTinMang();
-        numCong1.ValueChanged += (_, _) => CapNhatThongTinMang();
-        numCong2.ValueChanged += (_, _) => CapNhatThongTinMang();
+    private void FormChinh_Load(object? sender, EventArgs e)
+    {
+        if (DesignMode) return;
+        GanBieuTuong(this);
+        CapNhatThongTinMang();
+    }
+
+    private void BtnMoServer1_Click(object? sender, EventArgs e)
+    {
+        MoServer1();
+    }
+
+    private void BtnMoClient1_Click(object? sender, EventArgs e)
+    {
+        var client = new Bai1.FormClient1(
+            txtIp1.Text.Trim(),
+            (int)numCong1.Value);
+        MoCuaSo(client);
+    }
+
+    private void BtnMoServer2_Click(object? sender, EventArgs e)
+    {
+        MoServer2();
+    }
+
+    private void BtnMoClient2_Click(object? sender, EventArgs e)
+    {
+        soClientChat++;
+        string tenClient = $"Client{soClientChat}";
+        var client = new Bai2.FormClient2(
+            txtIp2.Text.Trim(),
+            (int)numCong2.Value,
+            tenClient);
+        MoCuaSo(client);
+    }
+
+    private void KhiCauHinhMangThayDoi(object? sender, EventArgs e)
+    {
+        CapNhatThongTinMang();
     }
 
     private void MoServer1()

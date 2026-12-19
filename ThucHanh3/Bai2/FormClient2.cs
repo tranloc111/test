@@ -13,36 +13,69 @@ internal sealed partial class FormClient2 : Form
         InitializeComponent();
         soChat = new SoChat(lstDoiTac, rtbChat, lblDangChat);
 
-        Load += (_, _) =>
-        {
-            if (DesignMode) return;
-            GanBieuTuong(this);
-            CapNhatGiaoDien(false);
-        };
+        Load += FormClient2_Load;
+        btnBatTat.Click += BtnBatTat_Click;
+        lstDoiTac.SelectedIndexChanged += LstDoiTac_SelectedIndexChanged;
+        btnGuiTin.Click += BtnGuiTin_Click;
+        txtTinNhan.KeyDown += TxtTinNhan_KeyDown;
+        btnGuiFile.Click += BtnGuiFile_Click;
+        btnHuyFile.Click += BtnHuyFile_Click;
+        FormClosed += FormClient2_FormClosed;
+    }
 
-        btnBatTat.Click += async (_, _) =>
+    private void FormClient2_Load(object? sender, EventArgs e)
+    {
+        if (DesignMode) return;
+        GanBieuTuong(this);
+        CapNhatGiaoDien(false);
+    }
+
+    private async void BtnBatTat_Click(object? sender, EventArgs e)
+    {
+        if (kenh == null)
         {
-            if (kenh == null) await KetNoiAsync();
-            else Ngat();
-        };
-        lstDoiTac.SelectedIndexChanged += (_, _) =>
+            await KetNoiAsync();
+        }
+        else
         {
-            soChat.KhiDoiMucChon();
-            CapNhatNutGuiVaTep();
-        };
-        btnGuiTin.Click += async (_, _) => await ThucHienGuiAsync();
-        txtTinNhan.KeyDown += async (_, e) =>
+            Ngat();
+        }
+    }
+
+    private void LstDoiTac_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        soChat.KhiDoiMucChon();
+        CapNhatNutGuiVaTep();
+    }
+
+    private async void BtnGuiTin_Click(object? sender, EventArgs e)
+    {
+        await ThucHienGuiAsync();
+    }
+
+    private async void TxtTinNhan_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Enter || e.Shift) return;
+        e.SuppressKeyPress = true;
+        await ThucHienGuiAsync();
+    }
+
+    private async void BtnGuiFile_Click(object? sender, EventArgs e)
+    {
+        await ChonVaGuiTepAsync();
+    }
+
+    private async void BtnHuyFile_Click(object? sender, EventArgs e)
+    {
+        if (truyenTep != null)
         {
-            if (e.KeyCode != Keys.Enter || e.Shift) return;
-            e.SuppressKeyPress = true;
-            await ThucHienGuiAsync();
-        };
-        btnGuiFile.Click += async (_, _) => await ChonVaGuiTepAsync();
-        btnHuyFile.Click += async (_, _) =>
-        {
-            if (truyenTep != null) await truyenTep.HuyAsync();
-        };
-        FormClosed += (_, _) => Ngat();
+            await truyenTep.HuyAsync();
+        }
+    }
+
+    private void FormClient2_FormClosed(object? sender, FormClosedEventArgs e)
+    {
+        Ngat();
     }
 
     public FormClient2(string ip, int cong, string ten) : this()
@@ -144,9 +177,18 @@ internal sealed partial class FormClient2 : Form
                 {
                     case "DANH_SACH":
                         string[] tatCa = tin.DanhSach ?? [];
-                        var khac = tatCa.Where(x => !x.Equals(tenCuaToi, StringComparison.OrdinalIgnoreCase));
+                        var khac = new List<string>();
+                        foreach (string ten in tatCa)
+                        {
+                            if (!ten.Equals(tenCuaToi, StringComparison.OrdinalIgnoreCase))
+                            {
+                                khac.Add(ten);
+                            }
+                        }
                         lblTieuDeDanhSach.Text = $"Đích chat • {tatCa.Length} Client online";
-                        soChat.DatDanhSach(["Server", .. khac]);
+                        var danhSachDoiTac = new List<string> { "Server" };
+                        danhSachDoiTac.AddRange(khac);
+                        soChat.DatDanhSach(danhSachDoiTac);
                         CapNhatNutGuiVaTep();
                         break;
                     case "CHAT":

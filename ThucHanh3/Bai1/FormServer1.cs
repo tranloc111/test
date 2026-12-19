@@ -9,15 +9,39 @@ internal sealed partial class FormServer1 : Form
     public FormServer1()
     {
         InitializeComponent();
-        Load += (_, _) =>
+        Load += FormServer1_Load;
+        btnXoaNhatKy.Click += BtnXoaNhatKy_Click;
+        btnBatTat.Click += BtnBatTat_Click;
+        FormClosed += FormServer1_FormClosed;
+    }
+
+    private void FormServer1_Load(object? sender, EventArgs e)
+    {
+        if (DesignMode) return;
+        GanBieuTuong(this);
+        CapNhatGiaoDien(false);
+    }
+
+    private void BtnXoaNhatKy_Click(object? sender, EventArgs e)
+    {
+        rtbNhatKy.Clear();
+    }
+
+    private void BtnBatTat_Click(object? sender, EventArgs e)
+    {
+        if (server == null)
         {
-            if (DesignMode) return;
-            GanBieuTuong(this);
-            CapNhatGiaoDien(false);
-        };
-        btnXoaNhatKy.Click += (_, _) => rtbNhatKy.Clear();
-        btnBatTat.Click += (_, _) => { if (server == null) Bat(); else Dung(); };
-        FormClosed += (_, _) => Dung();
+            Bat();
+        }
+        else
+        {
+            Dung();
+        }
+    }
+
+    private void FormServer1_FormClosed(object? sender, FormClosedEventArgs e)
+    {
+        Dung();
     }
 
     public FormServer1(int cong, bool lan) : this()
@@ -31,8 +55,12 @@ internal sealed partial class FormServer1 : Form
         if (server != null) return;
         try
         {
-            server = new MayChuTcp((int)numCong.Value, chkLan.Checked, "TH1", PhucVuAsync,
-                loi => rtbNhatKy.GhiNhatKy(loi, Do));
+            server = new MayChuTcp(
+                (int)numCong.Value,
+                chkLan.Checked,
+                "TH1",
+                PhucVuAsync,
+                GhiLoiServer);
             CapNhatGiaoDien(true);
             rtbNhatKy.GhiNhatKy(lblTrangThai.Text, Xanh);
         }
@@ -40,6 +68,11 @@ internal sealed partial class FormServer1 : Form
         {
             CapNhatGiaoDien(false, KenhTcp.BaoLoi(loi));
         }
+    }
+
+    private void GhiLoiServer(string loi)
+    {
+        rtbNhatKy.GhiNhatKy(loi, Do);
     }
 
     private void Dung()
@@ -75,7 +108,12 @@ internal sealed partial class FormServer1 : Form
             {
                 var tin = await kenh.NhanAsync<YeuCau>();
                 // Đưa phần tính toán sang ThreadPool để giữ giao diện luôn phản hồi.
-                var kq = await Task.Run(() => PhepTinh.XuLy(tin));
+                var kq = await Task.Factory.StartNew<KetQua>(
+                    XuLyYeuCauTrenThreadPool,
+                    tin,
+                    CancellationToken.None,
+                    TaskCreationOptions.DenyChildAttach,
+                    TaskScheduler.Default);
                 if (kenh.DaDong) break;
                 rtbNhatKy.GhiNhatKy($"#{ma}   {tin.Lenh}   →   {kq.NoiDung}", kq.ThanhCong ? Muc : Do);
                 await kenh.GuiAsync(kq);
@@ -90,5 +128,11 @@ internal sealed partial class FormServer1 : Form
                 rtbNhatKy.GhiNhatKy($"Khách #{ma} đã rời.", Phu);
             }
         }
+    }
+
+    private static KetQua XuLyYeuCauTrenThreadPool(object? trangThai)
+    {
+        var yeuCau = (YeuCau)trangThai!;
+        return PhepTinh.XuLy(yeuCau);
     }
 }

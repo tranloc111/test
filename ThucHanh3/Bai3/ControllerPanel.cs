@@ -19,34 +19,121 @@ internal sealed partial class ControllerPanel : UserControl
 
     private void GanSuKien()
     {
-        btnKetNoi.Click += async (_, _) => await KetNoiAsync();
-        btnNgatKetNoi.Click += (_, _) => NgatAgent();
-        btnKetNoiRdp.Click += (_, _) => KetNoiRdp();
-        btnNgatRdp.Click += (_, _) => manHinhRdp.Ngat();
-        btnBatKeylog.Click += async (_, _) => await DatKeylogAsync(true);
-        btnDungKeylog.Click += async (_, _) => await DatKeylogAsync(false);
-        btnXoaKeylog.Click += (_, _) => txtKeylog.Clear();
-        btnKhoiDongLai.Click += async (_, _) => await GuiLenhHeThongAsync("restart");
-        btnTatMay.Click += async (_, _) => await GuiLenhHeThongAsync("shutdown");
-        btnHuyHenGio.Click += async (_, _) => await GuiLenhHeThongAsync("cancel_shutdown");
-        btnKhoaManHinh.Click += async (_, _) => await GuiLenhHeThongAsync("lock");
-        btnTatTieng.Click += async (_, _) => await GuiLenhHeThongAsync("mute");
-        btnBatTieng.Click += async (_, _) => await GuiLenhHeThongAsync("unmute");
-        btnGiamAmLuong.Click += async (_, _) => await GuiLenhHeThongAsync("vol_down");
-        btnTangAmLuong.Click += async (_, _) => await GuiLenhHeThongAsync("vol_up");
-        btnPing.Click += async (_, _) => await GuiLenhHeThongAsync("ping");
-        manHinhRdp.TrangThaiThayDoi += (thongBao, laLoi) =>
+        btnKetNoi.Click += BtnKetNoi_Click;
+        btnNgatKetNoi.Click += BtnNgatKetNoi_Click;
+        btnKetNoiRdp.Click += BtnKetNoiRdp_Click;
+        btnNgatRdp.Click += BtnNgatRdp_Click;
+        btnBatKeylog.Click += BtnBatKeylog_Click;
+        btnDungKeylog.Click += BtnDungKeylog_Click;
+        btnXoaKeylog.Click += BtnXoaKeylog_Click;
+        btnKhoiDongLai.Click += BtnKhoiDongLai_Click;
+        btnTatMay.Click += BtnTatMay_Click;
+        btnHuyHenGio.Click += BtnHuyHenGio_Click;
+        btnKhoaManHinh.Click += BtnKhoaManHinh_Click;
+        btnTatTieng.Click += BtnTatTieng_Click;
+        btnBatTieng.Click += BtnBatTieng_Click;
+        btnGiamAmLuong.Click += BtnGiamAmLuong_Click;
+        btnTangAmLuong.Click += BtnTangAmLuong_Click;
+        btnPing.Click += BtnPing_Click;
+        manHinhRdp.TrangThaiThayDoi += CapNhatTrangThaiRdp;
+        manHinhRdp.KetThuc += KhiKetThucRdp;
+    }
+
+    private async void BtnKetNoi_Click(object? sender, EventArgs e)
+    {
+        await KetNoiAsync();
+    }
+
+    private void BtnNgatKetNoi_Click(object? sender, EventArgs e)
+    {
+        NgatAgent();
+    }
+
+    private void BtnKetNoiRdp_Click(object? sender, EventArgs e)
+    {
+        KetNoiRdp();
+    }
+
+    private void BtnNgatRdp_Click(object? sender, EventArgs e)
+    {
+        manHinhRdp.Ngat();
+    }
+
+    private async void BtnBatKeylog_Click(object? sender, EventArgs e)
+    {
+        await DatKeylogAsync(true);
+    }
+
+    private async void BtnDungKeylog_Click(object? sender, EventArgs e)
+    {
+        await DatKeylogAsync(false);
+    }
+
+    private void BtnXoaKeylog_Click(object? sender, EventArgs e)
+    {
+        txtKeylog.Clear();
+    }
+
+    private async void BtnKhoiDongLai_Click(object? sender, EventArgs e)
+    {
+        await GuiLenhHeThongAsync("restart");
+    }
+
+    private async void BtnTatMay_Click(object? sender, EventArgs e)
+    {
+        await GuiLenhHeThongAsync("shutdown");
+    }
+
+    private async void BtnHuyHenGio_Click(object? sender, EventArgs e)
+    {
+        await GuiLenhHeThongAsync("cancel_shutdown");
+    }
+
+    private async void BtnKhoaManHinh_Click(object? sender, EventArgs e)
+    {
+        await GuiLenhHeThongAsync("lock");
+    }
+
+    private async void BtnTatTieng_Click(object? sender, EventArgs e)
+    {
+        await GuiLenhHeThongAsync("mute");
+    }
+
+    private async void BtnBatTieng_Click(object? sender, EventArgs e)
+    {
+        await GuiLenhHeThongAsync("unmute");
+    }
+
+    private async void BtnGiamAmLuong_Click(object? sender, EventArgs e)
+    {
+        await GuiLenhHeThongAsync("vol_down");
+    }
+
+    private async void BtnTangAmLuong_Click(object? sender, EventArgs e)
+    {
+        await GuiLenhHeThongAsync("vol_up");
+    }
+
+    private async void BtnPing_Click(object? sender, EventArgs e)
+    {
+        await GuiLenhHeThongAsync("ping");
+    }
+
+    private void CapNhatTrangThaiRdp(string thongBao, bool laLoi)
+    {
+        if (IsDisposed || Disposing) return;
+        lblTrangThaiRdp.Text = thongBao;
+        lblTrangThaiRdp.ForeColor = laLoi ? Do : manHinhRdp.DaKetNoi ? Xanh : Phu;
+        rtbNhatKy.GhiNhatKy(thongBao, laLoi ? Do : Muc);
+        CapNhatTrangThaiNut();
+    }
+
+    private void KhiKetThucRdp()
+    {
+        if (!IsDisposed && !Disposing)
         {
-            if (IsDisposed || Disposing) return;
-            lblTrangThaiRdp.Text = thongBao;
-            lblTrangThaiRdp.ForeColor = laLoi ? Do : manHinhRdp.DaKetNoi ? Xanh : Phu;
-            rtbNhatKy.GhiNhatKy(thongBao, laLoi ? Do : Muc);
             CapNhatTrangThaiNut();
-        };
-        manHinhRdp.KetThuc += () =>
-        {
-            if (!IsDisposed && !Disposing) CapNhatTrangThaiNut();
-        };
+        }
     }
 
     private void KetNoiRdp()

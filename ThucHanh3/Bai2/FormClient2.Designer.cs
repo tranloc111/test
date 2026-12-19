@@ -157,7 +157,7 @@ partial class FormClient2
         numCong.Name = "numCong";
         numCong.Size = new Size(102, 26);
         numCong.TabIndex = 3;
-        numCong.Value = new decimal(new int[] { 9002, 0, 0, 0 });
+        numCong.Value = new decimal(new int[] { 9001, 0, 0, 0 });
 
         lblTen.AutoSize = true;
         lblTen.Font = new Font("Segoe UI", 9F, FontStyle.Bold);

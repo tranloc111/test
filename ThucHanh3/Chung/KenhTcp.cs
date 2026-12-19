@@ -98,16 +98,40 @@ internal sealed class KenhTcp : IDisposable
         socket.Dispose();
     }
 
-    public static string BaoLoi(Exception loi) => loi switch
+    public static string BaoLoi(Exception loi)
     {
-        SocketException { SocketErrorCode: SocketError.AddressAlreadyInUse } =>
-            "Cổng đang được dùng. Hãy dừng Server cũ hoặc chọn cổng khác.",
-        SocketException { SocketErrorCode: SocketError.ConnectionRefused } =>
-            "Không kết nối được. Hãy bật Server và kiểm tra IP, cổng.",
-        OperationCanceledException or TimeoutException => "Đã hết thời gian chờ phản hồi.",
-        EndOfStreamException or ObjectDisposedException => "Đầu bên kia đã ngắt kết nối.",
-        JsonException => "Sai định dạng bản tin. Hãy kiểm tra cổng kết nối.",
-        IOException { InnerException: SocketException } => "Kết nối TCP bị gián đoạn.",
-        _ => loi.Message
-    };
+        if (loi is SocketException socketLoi &&
+            socketLoi.SocketErrorCode == SocketError.AddressAlreadyInUse)
+        {
+            return "Cổng đang được dùng. Hãy dừng Server cũ hoặc chọn cổng khác.";
+        }
+
+        if (loi is SocketException loiKetNoi &&
+            loiKetNoi.SocketErrorCode == SocketError.ConnectionRefused)
+        {
+            return "Không kết nối được. Hãy bật Server và kiểm tra IP, cổng.";
+        }
+
+        if (loi is OperationCanceledException || loi is TimeoutException)
+        {
+            return "Đã hết thời gian chờ phản hồi.";
+        }
+
+        if (loi is EndOfStreamException || loi is ObjectDisposedException)
+        {
+            return "Đầu bên kia đã ngắt kết nối.";
+        }
+
+        if (loi is JsonException)
+        {
+            return "Sai định dạng bản tin. Hãy kiểm tra cổng kết nối.";
+        }
+
+        if (loi is IOException ioLoi && ioLoi.InnerException is SocketException)
+        {
+            return "Kết nối TCP bị gián đoạn.";
+        }
+
+        return loi.Message;
+    }
 }

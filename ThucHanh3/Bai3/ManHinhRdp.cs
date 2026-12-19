@@ -7,6 +7,11 @@ namespace ThucHanh3.Bai3;
 // Microsoft RDP Client Control v7 (mstscax.dll), như gợi ý trong đề bài.
 internal sealed class ManHinhRdp : UserControl
 {
+    private sealed record KetThucRdpYeuCau(
+        AxMsRdpClient7NotSafeForScripting Client,
+        string ThongBao,
+        bool LaLoi);
+
     private readonly Label goiY;
     private readonly System.Windows.Forms.Timer hanKetNoi = new() { Interval = 20000 };
     private AxMsRdpClient7NotSafeForScripting? client;
@@ -27,14 +32,16 @@ internal sealed class ManHinhRdp : UserControl
             Text = "Microsoft RDP Client Control\n\nBật Remote Desktop trên máy đích, nhập tài khoản Windows rồi bấm Nối RDP.\nBấm trong màn hình RDP để dùng chuột và bàn phím."
         };
         Controls.Add(goiY);
-        hanKetNoi.Tick += (_, _) =>
-        {
-            hanKetNoi.Stop();
-            if (!DangHoatDong || DaKetNoi) return;
-            DonClient();
-            BaoTrangThai("RDP chưa kết nối sau 20 giây. Kiểm tra Remote Desktop, IP, cổng và mạng máy đích.", true);
-            KetThuc?.Invoke();
-        };
+        hanKetNoi.Tick += HanKetNoi_Tick;
+    }
+
+    private void HanKetNoi_Tick(object? sender, EventArgs e)
+    {
+        hanKetNoi.Stop();
+        if (!DangHoatDong || DaKetNoi) return;
+        DonClient();
+        BaoTrangThai("RDP chưa kết nối sau 20 giây. Kiểm tra Remote Desktop, IP, cổng và mạng máy đích.", true);
+        KetThuc?.Invoke();
     }
 
     public void KetNoi(string mayDich, int cong, string taiKhoan, string matKhau, string mien)
@@ -145,13 +152,18 @@ internal sealed class ManHinhRdp : UserControl
         // Rời callback COM trước khi giải phóng ActiveX. Tránh callback phiên cũ khi kết nối lại.
         var cu = client;
         if (cu == null) return;
-        BeginInvoke((Action)(() =>
-        {
-            if (IsDisposed || Disposing || client != cu) return;
-            DonClient();
-            BaoTrangThai(thongBao, laLoi);
-            KetThuc?.Invoke();
-        }));
+        var yeuCau = new KetThucRdpYeuCau(cu, thongBao, laLoi);
+        BeginInvoke(
+            new Action<KetThucRdpYeuCau>(KetThucPhienTrenUi),
+            new object[] { yeuCau });
+    }
+
+    private void KetThucPhienTrenUi(KetThucRdpYeuCau yeuCau)
+    {
+        if (IsDisposed || Disposing || client != yeuCau.Client) return;
+        DonClient();
+        BaoTrangThai(yeuCau.ThongBao, yeuCau.LaLoi);
+        KetThuc?.Invoke();
     }
 
     private void BaoTrangThai(string thongBao, bool laLoi = false)

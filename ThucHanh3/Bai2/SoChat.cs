@@ -50,7 +50,13 @@ internal sealed class SoChat
 
             if (truoc != null)
             {
-                int idx = danhSachGoc.FindIndex(x => x.Equals(truoc, StringComparison.OrdinalIgnoreCase));
+                int idx = -1;
+                for (int i = 0; i < danhSachGoc.Count; i++)
+                {
+                    if (!danhSachGoc[i].Equals(truoc, StringComparison.OrdinalIgnoreCase)) continue;
+                    idx = i;
+                    break;
+                }
                 if (idx >= 0) danhSach.SelectedIndex = idx;
             }
             if (danhSach.SelectedIndex < 0 && danhSachGoc.Count > 0)
@@ -82,8 +88,14 @@ internal sealed class SoChat
         }
     }
 
-    private string NhanMuc(string ten) =>
-        chuaDoc.TryGetValue(ten, out int dem) && dem > 0 ? $"{ten} ({dem})" : ten;
+    private string NhanMuc(string ten)
+    {
+        if (chuaDoc.TryGetValue(ten, out int dem) && dem > 0)
+        {
+            return $"{ten} ({dem})";
+        }
+        return ten;
+    }
 
     private void CapNhatNhanDanhSach()
     {

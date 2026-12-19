@@ -96,7 +96,7 @@ partial class AgentPanel
         numCong.Name = "numCong";
         numCong.Size = new Size(76, 26);
         numCong.TabIndex = 2;
-        numCong.Value = new decimal([9003, 0, 0, 0]);
+        numCong.Value = new decimal([9001, 0, 0, 0]);
 
         btnBatAgent.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         btnBatAgent.BackColor = Color.FromArgb(0, 118, 105);
@@ -200,7 +200,7 @@ partial class AgentPanel
         lblGhiChu.Name = "lblGhiChu";
         lblGhiChu.Size = new Size(338, 168);
         lblGhiChu.TabIndex = 4;
-        lblGhiChu.Text = "Agent TCP (mặc định 9003) nhận lệnh hệ thống và keylog của phiên người dùng này.\r\n\r\nDesktop dùng Windows Remote Desktop (RDP), mặc định cổng 3389. Bật Settings > System > Remote Desktop trên máy bị điều khiển (Windows Pro/Enterprise/Education/Server).\r\n\r\nDùng tài khoản có mật khẩu và quyền Remote Desktop. Nếu Firewall chặn, cho phép các cổng tương ứng.";
+        lblGhiChu.Text = "Agent TCP (mặc định 9001) nhận lệnh hệ thống và keylog của phiên người dùng này.\r\n\r\nDesktop dùng Windows Remote Desktop (RDP), mặc định cổng 3389. Bật Settings > System > Remote Desktop trên máy bị điều khiển (Windows Pro/Enterprise/Education/Server).\r\n\r\nDùng tài khoản có mật khẩu và quyền Remote Desktop. Nếu Firewall chặn, cho phép các cổng tương ứng.";
 
         // pnlNhatKy
         pnlNhatKy.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;

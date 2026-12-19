@@ -121,7 +121,7 @@ partial class FormServer2
         numCong.Name = "numCong";
         numCong.Size = new Size(110, 26);
         numCong.TabIndex = 1;
-        numCong.Value = new decimal(new int[] { 9002, 0, 0, 0 });
+        numCong.Value = new decimal(new int[] { 9001, 0, 0, 0 });
 
         chkLan.AutoSize = true;
         chkLan.Cursor = Cursors.Hand;

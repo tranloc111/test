@@ -14,7 +14,13 @@ internal sealed class TruyenTep : IDisposable
     private IncrementalHash? bam;
     private long tong, daTruyen;
     private bool laBenGui;
-    public bool DangBan => ma != Guid.Empty;
+    public bool DangBan
+    {
+        get
+        {
+            return ma != Guid.Empty;
+        }
+    }
 
     public TruyenTep(KenhTcp kenh, Func<TinChat, string?> chonNoiLuu, Action<string, int> bao)
     {

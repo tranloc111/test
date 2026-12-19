@@ -11,27 +11,54 @@ internal sealed partial class FormServer2 : Form
         InitializeComponent();
         soChat = new SoChat(lstClients, rtbChat, lblDangChat);
 
-        Load += (_, _) =>
-        {
-            if (DesignMode) return;
-            GanBieuTuong(this);
-            CapNhatGiaoDien(false);
-        };
+        Load += FormServer2_Load;
+        btnBatTat.Click += BtnBatTat_Click;
+        lstClients.SelectedIndexChanged += LstClients_SelectedIndexChanged;
+        btnGuiTin.Click += BtnGuiTin_Click;
+        txtTinNhan.KeyDown += TxtTinNhan_KeyDown;
+        FormClosed += FormServer2_FormClosed;
+    }
 
-        btnBatTat.Click += (_, _) => { if (phong == null) Bat(); else Dung(); };
-        lstClients.SelectedIndexChanged += (_, _) =>
+    private void FormServer2_Load(object? sender, EventArgs e)
+    {
+        if (DesignMode) return;
+        GanBieuTuong(this);
+        CapNhatGiaoDien(false);
+    }
+
+    private void BtnBatTat_Click(object? sender, EventArgs e)
+    {
+        if (phong == null)
         {
-            soChat.KhiDoiMucChon();
-            CapNhatNutGui();
-        };
-        btnGuiTin.Click += async (_, _) => await ThucHienGuiAsync();
-        txtTinNhan.KeyDown += async (_, e) =>
+            Bat();
+        }
+        else
         {
-            if (e.KeyCode != Keys.Enter || e.Shift) return;
-            e.SuppressKeyPress = true;
-            await ThucHienGuiAsync();
-        };
-        FormClosed += (_, _) => Dung();
+            Dung();
+        }
+    }
+
+    private void LstClients_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        soChat.KhiDoiMucChon();
+        CapNhatNutGui();
+    }
+
+    private async void BtnGuiTin_Click(object? sender, EventArgs e)
+    {
+        await ThucHienGuiAsync();
+    }
+
+    private async void TxtTinNhan_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Enter || e.Shift) return;
+        e.SuppressKeyPress = true;
+        await ThucHienGuiAsync();
+    }
+
+    private void FormServer2_FormClosed(object? sender, FormClosedEventArgs e)
+    {
+        Dung();
     }
 
     public FormServer2(int cong, bool lan) : this()
@@ -50,7 +77,7 @@ internal sealed partial class FormServer2 : Form
                 chkLan.Checked,
                 CapNhatDanhSach,
                 NhanTinTuClient,
-                tin => rtbNhatKy.GhiNhatKy(tin));
+                GhiNhatKyServer);
             CapNhatGiaoDien(true);
             CapNhatDanhSach([]);
             rtbNhatKy.GhiNhatKy(lblTrangThai.Text, Xanh);
@@ -60,6 +87,11 @@ internal sealed partial class FormServer2 : Form
             CapNhatGiaoDien(false, KenhTcp.BaoLoi(loi));
             rtbNhatKy.GhiNhatKy(KenhTcp.BaoLoi(loi), Do);
         }
+    }
+
+    private void GhiNhatKyServer(string tin)
+    {
+        rtbNhatKy.GhiNhatKy(tin);
     }
 
     private void Dung()

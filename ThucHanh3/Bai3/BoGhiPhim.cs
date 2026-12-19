@@ -20,12 +20,23 @@ internal sealed class BoGhiPhim : IDisposable
     private IntPtr hook = IntPtr.Zero;
     private Action<string>? khiCoPhim;
 
-    public bool DangChay => hook != IntPtr.Zero;
+    public bool DangChay
+    {
+        get
+        {
+            return hook != IntPtr.Zero;
+        }
+    }
 
     public BoGhiPhim()
     {
         proc = XuLyHook;
-        boDem.Tick += (_, _) => DayPhim();
+        boDem.Tick += BoDem_Tick;
+    }
+
+    private void BoDem_Tick(object? sender, EventArgs e)
+    {
+        DayPhim();
     }
 
     public void Bat(Action<string> nhanPhim)
@@ -123,9 +134,19 @@ internal sealed class BoGhiPhim : IDisposable
         if (ketQua > 0)
         {
             string s = sb.ToString(0, ketQua);
-            return s.All(c => !char.IsControl(c)) ? s : "";
+            if (ChuaKyTuDieuKhien(s)) return s;
+            return "";
         }
         return $"[{(Keys)vk}]";
+    }
+
+    private static bool ChuaKyTuDieuKhien(string text)
+    {
+        foreach (char kyTu in text)
+        {
+            if (char.IsControl(kyTu)) return false;
+        }
+        return true;
     }
 
     public void Dispose()
